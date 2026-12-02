@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Mockup — Navigation drawer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --deep-forest-green: #123426;
+    --pine-green: #2f5d43;
+    --sage-green: #93b35f;
+    --background: #f2eee3;
+    --card: #fffcf5;
+    --foreground: #263728;
+    --muted-foreground: #60634f;
+    --border: #d7d0be;
+    --input: #7f876f;
+    --primary-foreground: #fbf7e8;
+    --danger: #991b1b; /* red-800 */
+    --danger-hover: #7f1d1d; /* red-900 */
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    font-family: "Avenir Next", "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    background: var(--background);
+    color: var(--foreground);
+    min-height: 100dvh;
+  }
+  .oswald { font-family: "Oswald", sans-serif; font-weight: 400; }
+
+  /* ===== Header (matches ScorebookHeader) ===== */
+  header {
+    background: var(--deep-forest-green);
+    color: var(--primary-foreground);
+  }
+  .header-inner {
+    margin: 0 auto;
+    display: flex;
+    min-height: 4rem;
+    max-width: 42rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 1.25rem;
+  }
+  @media (min-width: 640px) { .header-inner { padding: 0.5rem 2rem; } }
+  .brand {
+    display: flex; align-items: center; gap: 0.625rem;
+    font-size: 1.25rem;
+  }
+  .brand svg { color: var(--sage-green); flex-shrink: 0; }
+  .header-right { margin-left: auto; display: flex; align-items: center; gap: 0.25rem; }
+  .icon-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 2.75rem; min-width: 2.75rem;
+    background: none; border: none; border-radius: 0.125rem;
+    color: var(--primary-foreground); cursor: pointer;
+  }
+  .icon-btn:hover { background: rgba(255,255,255,0.08); }
+
+  /* ===== Fake page content ===== */
+  main { margin: 0 auto; max-width: 42rem; padding: 2rem 1.25rem 3rem; }
+  @media (min-width: 640px) { main { padding: 3rem 2rem; } }
+  main h1 { font-family: "Oswald", sans-serif; font-weight: 400; font-size: 2.25rem; line-height: 1.1; margin-bottom: 1.5rem; }
+  .ghost-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 0.125rem;
+    height: 5rem; margin-bottom: 0.75rem; opacity: 0.6;
+  }
+
+  /* ===== Drawer ===== */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(18, 52, 38, 0.4);
+    opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+    z-index: 40;
+  }
+  .drawer {
+    position: fixed; top: 0; right: 0; bottom: 0;
+    height: 100dvh; width: 20rem; max-width: 85vw;
+    background: var(--card);
+    border-left: 1px solid var(--border);
+    box-shadow: -8px 0 24px rgba(18, 52, 38, 0.15);
+    transform: translateX(100%);
+    transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 50;
+    display: flex; flex-direction: column;
+  }
+  body.drawer-open .overlay { opacity: 1; pointer-events: auto; }
+  body.drawer-open .drawer { transform: translateX(0); }
+  @media (prefers-reduced-motion: reduce) {
+    .drawer, .overlay { transition: none; }
+  }
+
+  .drawer-header {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0.75rem 1rem 0.5rem 1.25rem;
+  }
+  .drawer-label {
+    font-family: "Oswald", sans-serif;
+    font-size: 0.8125rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--muted-foreground);
+  }
+  .close-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 2.75rem; width: 2.75rem;
+    background: none; border: none; border-radius: 0.125rem;
+    color: var(--muted-foreground); cursor: pointer;
+  }
+  .close-btn:hover { background: var(--background); color: var(--foreground); }
+
+  /* Account row */
+  .account-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 0.5rem; padding: 0 1rem 1rem 1.25rem;
+  }
+  .account-name { font-size: 1.125rem; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .edit-btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    height: 2.75rem; width: 2.75rem; flex-shrink: 0;
+    background: none; border: none; border-radius: 0.125rem;
+    color: var(--muted-foreground); cursor: pointer;
+  }
+  .edit-btn:hover { background: var(--background); color: var(--foreground); }
+
+  /* Account edit mode */
+  .account-edit { display: none; padding: 0 1.25rem 1rem; }
+  .account-edit.active { display: block; }
+  .account-row.editing { display: none; }
+  .account-edit input {
+    width: 100%; min-height: 2.75rem;
+    border: 1px solid var(--input); border-radius: 0.125rem;
+    background: var(--background); color: var(--foreground);
+    padding: 0 0.75rem; font-size: 1rem; font-family: inherit;
+  }
+  .account-edit .edit-actions { display: flex; gap: 0.5rem; margin-top: 0.5rem; }
+  .btn {
+    min-height: 2.75rem; padding: 0 1rem; border-radius: 0.125rem;
+    font-size: 0.9375rem; font-weight: 600; cursor: pointer; font-family: inherit;
+  }
+  .btn-primary { background: var(--pine-green); color: #fff; border: none; flex: 1; }
+  .btn-primary:hover { background: var(--deep-forest-green); }
+  .btn-secondary { background: var(--card); color: var(--foreground); border: 1px solid var(--input); flex: 1; }
+  .btn-secondary:hover { background: var(--background); }
+
+  .divider { border: none; border-top: 1px solid var(--border); margin: 0; }
+
+  /* Nav + action rows */
+  nav.drawer-nav { padding: 0.5rem 0; }
+  .drawer-item {
+    display: flex; align-items: center; gap: 0.75rem;
+    width: 100%; min-height: 2.75rem; padding: 0 1.25rem;
+    background: none; border: none; border-radius: 0;
+    font-size: 1rem; color: var(--foreground); cursor: pointer;
+    text-decoration: none; font-family: inherit; text-align: left;
+  }
+  .drawer-item:hover { background: var(--background); }
+  .drawer-item svg { color: var(--muted-foreground); flex-shrink: 0; }
+  .drawer-item.danger { color: var(--danger); }
+  .drawer-item.danger svg { color: var(--danger); }
+  .drawer-item.danger:hover { background: #fef2f2; }
+
+  .drawer-footer { margin-top: auto; padding-bottom: 0.5rem; }
+
+  /* ===== Delete dialog ===== */
+  .dialog-overlay {
+    position: fixed; inset: 0; background: rgba(18, 52, 38, 0.5);
+    display: none; align-items: center; justify-content: center;
+    padding: 1.25rem; z-index: 60;
+  }
+  .dialog-overlay.active { display: flex; }
+  .dialog {
+    background: var(--card); border: 1px solid var(--border); border-radius: 0.125rem;
+    box-shadow: 0 10px 30px rgba(18, 52, 38, 0.25);
+    max-width: 26.25rem; width: 100%;
+    padding: 1.5rem;
+  }
+  .dialog h2 { font-size: 1.25rem; font-weight: 600; margin-bottom: 0.75rem; }
+  .dialog p { font-size: 0.875rem; line-height: 1.6; color: var(--muted-foreground); }
+  .dialog label { display: block; margin-top: 1.25rem; font-size: 0.875rem; font-weight: 600; }
+  .dialog input {
+    width: 100%; min-height: 2.75rem; margin-top: 0.5rem;
+    border: 1px solid var(--input); border-radius: 0.125rem;
+    background: var(--background); color: var(--foreground);
+    padding: 0 0.75rem; font-size: 1rem; font-family: inherit;
+  }
+  .dialog-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; margin-top: 1.5rem; }
+  .btn-danger { background: var(--danger); color: #fff; border: none; }
+  .btn-danger:hover:not(:disabled) { background: var(--danger-hover); }
+  .btn-danger:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  /* Mockup controls */
+  .mockup-note {
+    position: fixed; bottom: 0.75rem; left: 0.75rem;
+    font-size: 0.75rem; color: var(--muted-foreground);
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 0.125rem; padding: 0.375rem 0.625rem;
+    z-index: 70;
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===== A. Header with sample rightSlot + hamburger ===== -->
+  <header>
+    <div class="header-inner">
+      <p class="brand oswald">
+        <!-- TreePine -->
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m17 14 3 3.3a1 1 0 0 1-.7 1.7H4.7a1 1 0 0 1-.7-1.7L7 14h-.3a1 1 0 0 1-.7-1.7L9 9h-.2A1 1 0 0 1 8 7.3L12 3l4 4.3a1 1 0 0 1-.8 1.7H15l3 3.3a1 1 0 0 1-.7 1.7H17Z"/><path d="M12 22v-3"/></svg>
+        In the Forest
+      </p>
+      <div class="header-right">
+        <!-- sample rightSlot (ShootPage options cog) -->
+        <button class="icon-btn" aria-label="Shoot options" title="Example rightSlot (settings on shoot page)">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <!-- hamburger -->
+        <button class="icon-btn" id="openDrawer" aria-label="Open menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <h1>History</h1>
+    <div class="ghost-card"></div>
+    <div class="ghost-card"></div>
+    <div class="ghost-card"></div>
+  </main>
+
+  <!-- ===== B. Drawer ===== -->
+  <div class="overlay" id="overlay"></div>
+  <aside class="drawer" id="drawer" aria-label="Menu">
+    <div class="drawer-header">
+      <span class="drawer-label">Account</span>
+      <button class="close-btn" id="closeDrawer" aria-label="Close menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+
+    <!-- Account: view mode -->
+    <div class="account-row" id="accountView">
+      <span class="account-name">Paul</span>
+      <button class="edit-btn" id="editName" aria-label="Edit name">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+      </button>
+    </div>
+
+    <!-- Account: edit mode -->
+    <div class="account-edit" id="accountEdit">
+      <input type="text" value="Paul" aria-label="Name" />
+      <div class="edit-actions">
+        <button class="btn btn-secondary" id="cancelEdit">Cancel</button>
+        <button class="btn btn-primary" id="saveEdit">Save</button>
+      </div>
+    </div>
+
+    <hr class="divider" />
+
+    <nav class="drawer-nav" aria-label="Pages">
+      <a class="drawer-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        History
+      </a>
+      <a class="drawer-item" href="#">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        Trends
+      </a>
+    </nav>
+
+    <div class="drawer-footer">
+      <hr class="divider" />
+      <nav class="drawer-nav" aria-label="Account actions">
+        <button class="drawer-item">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></svg>
+          Log out
+        </button>
+        <button class="drawer-item danger" id="openDeleteDialog">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>
+          Delete account
+        </button>
+      </nav>
+    </div>
+  </aside>
+
+  <!-- ===== C. Type-to-confirm delete dialog ===== -->
+  <div class="dialog-overlay" id="deleteDialog">
+    <div class="dialog" role="alertdialog" aria-labelledby="delTitle">
+      <h2 id="delTitle">Delete your account?</h2>
+      <p>
+        This permanently deletes your account and your solo shoots. In shoots
+        with other archers, your scores stay on the scorecard under your name
+        as a guest entry. This cannot be undone.
+      </p>
+      <label for="confirmInput">Type <strong>Paul</strong> to confirm</label>
+      <input id="confirmInput" type="text" placeholder="Paul" autocomplete="off" />
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" id="cancelDelete">Cancel</button>
+        <button class="btn btn-danger" id="confirmDelete" disabled>Delete account</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup-note">Mockup — click ☰ to open the drawer; pencil to see edit mode; “Delete account” for the confirm dialog.</div>
+
+<script>
+  const body = document.body;
+  document.getElementById("openDrawer").onclick = () => body.classList.add("drawer-open");
+  document.getElementById("closeDrawer").onclick = () => body.classList.remove("drawer-open");
+  document.getElementById("overlay").onclick = () => body.classList.remove("drawer-open");
+
+  const view = document.getElementById("accountView");
+  const edit = document.getElementById("accountEdit");
+  document.getElementById("editName").onclick = () => { view.classList.add("editing"); edit.classList.add("active"); };
+  const closeEdit = () => { view.classList.remove("editing"); edit.classList.remove("active"); };
+  document.getElementById("cancelEdit").onclick = closeEdit;
+  document.getElementById("saveEdit").onclick = closeEdit;
+
+  const dialog = document.getElementById("deleteDialog");
+  document.getElementById("openDeleteDialog").onclick = () => dialog.classList.add("active");
+  document.getElementById("cancelDelete").onclick = () => dialog.classList.remove("active");
+  const input = document.getElementById("confirmInput");
+  const confirmBtn = document.getElementById("confirmDelete");
+  input.addEventListener("input", () => {
+    confirmBtn.disabled = input.value.trim().toLowerCase() !== "paul" && input.value.trim() !== "DELETE";
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { dialog.classList.remove("active"); body.classList.remove("drawer-open"); }
+  });
+</script>
+</body>
+</html>

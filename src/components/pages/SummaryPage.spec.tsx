@@ -12,7 +12,11 @@ const mockRefresh = jest.fn();
 const mockDelete = jest.fn();
 let mockDeleting = false;
 jest.mock("next/navigation", () => ({ useRouter: () => ({ replace: mockReplace, refresh: mockRefresh }) }));
-jest.mock("@/hooks/queries", () => ({ useDeleteShoot: () => ({ mutateAsync: mockDelete, isPending: mockDeleting }) }));
+jest.mock("@/hooks/queries", () => ({
+  useDeleteShoot: () => ({ mutateAsync: mockDelete, isPending: mockDeleting }),
+  useDeleteAccount: () => ({ mutateAsync: jest.fn(), isPending: false }),
+  useUpdateUsername: () => ({ mutateAsync: jest.fn(), isPending: false }),
+}));
 beforeEach(() => {
   jest.clearAllMocks();
   mockDeleting = false;

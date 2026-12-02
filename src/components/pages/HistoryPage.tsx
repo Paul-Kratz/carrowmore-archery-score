@@ -1,8 +1,6 @@
 "use client";
 import { useGetParticipatedShoots } from "@/hooks/queries";
-import { IShootChartData, IUser, Shoot } from "@/models";
-import { ArrowLeft, BarChart3, ChevronDown } from "lucide-react";
-import dynamic from "next/dynamic";
+import { IUser, Shoot } from "@/models";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 import { HistoryEmptyState } from "./history/HistoryEmptyState";
@@ -14,24 +12,8 @@ import { ShootHistoryCard } from "./history/ShootHistoryCard";
 import { ForestLoader } from "../shared/ForestLoader";
 import { formatHistoryDate } from "./history/historyUtils";
 
-const ShootsLineChart = dynamic(
-  () =>
-    import("@/components/shared/charts/ShootsLineChart").then(
-      (mod) => mod.ShootsLineChart,
-    ),
-  {
-    ssr: false,
-    loading: () => (
-      <div className="flex justify-center p-4">
-        <ForestLoader label="Loading statistics" size="lg" />
-      </div>
-    ),
-  },
-);
-
 type HistoryPageProps = {
   currentUser: IUser;
-  chartData: IShootChartData[];
 };
 
 type HistoryFilter = "all" | "shot" | "tracked";
@@ -57,14 +39,10 @@ const getEmptyFilterDescription = (filter: HistoryFilter) => {
   return "Your completed shoots will appear here";
 };
 
-export const HistoryPage = ({ currentUser, chartData }: HistoryPageProps) => {
+export const HistoryPage = ({ currentUser }: HistoryPageProps) => {
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>("all");
-  const [showTrends, setShowTrends] = useState(false);
   const { participatedShoots, trackedShoots, isLoading, isError, refetch, isFetching } =
     useGetParticipatedShoots(currentUser.id);
-  const onBack = () => {
-    window.history.back();
-  };
 
   const router = useRouter();
   const historyFeed = useMemo(() => {
@@ -117,21 +95,9 @@ export const HistoryPage = ({ currentUser, chartData }: HistoryPageProps) => {
 
   return (
     <Theme accentColor="green" grayColor="olive" radius="small" panelBackground="solid" style={scorebookTheme} className="min-h-dvh bg-background text-foreground">
-      <ScorebookHeader rightSlot={
-        <button type="button" onClick={onBack} className="inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm text-primary-foreground/85 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
-          <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Back
-        </button>
-      } />
+      <ScorebookHeader />
       <main className="mx-auto w-full max-w-2xl px-5 pt-8 pb-12 sm:px-8 sm:pt-12">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <h1 className={`${oswald.className} text-4xl leading-tight font-normal`}>History</h1>
-          {historyFeed.length > 0 && (
-            <button type="button" aria-expanded={showTrends} aria-controls="history-trends" onClick={() => setShowTrends((value) => !value)} className="inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-foreground">
-              <BarChart3 aria-hidden="true" className="h-4 w-4" /> Trends
-              <ChevronDown aria-hidden="true" className={`h-4 w-4 ${showTrends ? "rotate-180" : ""}`} />
-            </button>
-          )}
-        </div>
+        <h1 className={`${oswald.className} mb-6 text-4xl leading-tight font-normal`}>History</h1>
         {isError && historyFeed.length > 0 && (
           <div role="status" className="mb-5 border-l-2 border-input pl-3 text-sm text-muted-foreground">
             <p>History couldn’t refresh. Showing saved results.</p>
@@ -153,7 +119,6 @@ export const HistoryPage = ({ currentUser, chartData }: HistoryPageProps) => {
                 </button>
               ))}
             </div>
-            {showTrends && <section id="history-trends" aria-label="Your score trends" className="mb-6"><ShootsLineChart data={chartData} /></section>}
             <section aria-label="Shoot history">
               {filteredFeed.length === 0 ? (
                 <HistoryEmptyState compact title={getEmptyFilterTitle(historyFilter)} description={getEmptyFilterDescription(historyFilter)} />

@@ -10,7 +10,7 @@ import {
 } from "@/helpers/participantDisplay";
 import { IShootDenormalized, IUser, ShootParticipantInput } from "@/models";
 import { Button, Theme } from "@radix-ui/themes";
-import { ArrowRight, History } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Cookies from "js-cookie";
@@ -200,17 +200,7 @@ export function SetupPage({
       style={scorebookTheme}
       className="flex min-h-[var(--app-viewport-height,100dvh)] flex-col bg-background text-foreground"
     >
-      <ScorebookHeader rightSlot={
-        <button
-          type="button"
-          onClick={() => router.push("/history")}
-          disabled={isCreatingShoot}
-          className="inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm text-primary-foreground/85 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
-        >
-          <History aria-hidden="true" className="h-4 w-4" />
-          History
-        </button>
-      } />
+      <ScorebookHeader />
       <main className={`mx-auto w-full max-w-2xl flex-1 px-5 pt-8 ${createError ? "pb-44" : "pb-28"} sm:flex-none sm:px-8 sm:pt-12 sm:pb-8 keyboard:pb-8`}>
         <div className="mb-8">
           <h1 className={`${oswald.className} text-4xl leading-tight font-normal`}>

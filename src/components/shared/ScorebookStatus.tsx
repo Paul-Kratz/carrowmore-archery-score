@@ -15,7 +15,7 @@ export function ScorebookStatus({ title, description, loadingLabel, children }: 
 }) {
   return (
     <Theme accentColor="green" grayColor="olive" radius="small" panelBackground="solid" style={scorebookTheme} className="min-h-dvh bg-background text-foreground">
-      <ScorebookHeader />
+      <ScorebookHeader showMenu={false} />
       <main className="mx-auto w-full max-w-2xl px-5 pt-10 pb-12 sm:px-8 sm:pt-16">
         {loadingLabel && <ForestLoader label={loadingLabel} size="md" className="mb-5" />}
         <h1 className={`${oswald.className} text-3xl leading-tight font-normal`}>{title}</h1>

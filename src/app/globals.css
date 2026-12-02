@@ -343,3 +343,37 @@
     opacity: 1 !important;
   }
 }
+
+/* Navigation drawer slide-in (Radix sets data-state on Dialog.Content) */
+.nav-drawer[data-state="open"] {
+  animation: nav-drawer-slide-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-drawer[data-state="closed"] {
+  animation: nav-drawer-slide-out 0.2s ease-in;
+}
+
+@keyframes nav-drawer-slide-in {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes nav-drawer-slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-drawer[data-state="open"],
+  .nav-drawer[data-state="closed"] {
+    animation: none;
+  }
+}

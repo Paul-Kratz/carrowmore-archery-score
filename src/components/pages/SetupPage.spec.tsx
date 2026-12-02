@@ -272,7 +272,6 @@ describe("SetupPage", () => {
     expect(screen.getByRole("combobox", { name: "Club" })).toBeDisabled();
     expect(screen.getByRole("combobox", { name: "Peg for Alice" })).toBeDisabled();
     expect(screen.getByLabelText("Add archer by name")).toBeDisabled();
-    expect(screen.getByRole("button", { name: "History" })).toBeDisabled();
     fireEvent.click(start);
     expect(global.fetch).toHaveBeenCalledTimes(1);
 

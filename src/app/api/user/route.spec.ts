@@ -24,7 +24,12 @@ jest.mock("@/helpers/formatResponse", () => ({
   formatResponse: mockFormatResponse,
 }));
 
-import { GET, POST } from "./route";
+const mockDeleteUserAccount = jest.fn();
+jest.mock("@/functions/deleteUserAccount", () => ({
+  deleteUserAccount: mockDeleteUserAccount,
+}));
+
+import { DELETE, GET, POST } from "./route";
 
 describe("/api/user", () => {
   beforeEach(() => {
@@ -323,6 +328,104 @@ describe("/api/user", () => {
         { new: true, fields: { name: 1 } },
       );
       expect(response.status).toBe(200);
+    });
+
+    it("should trim surrounding whitespace before saving", async () => {
+      mockAuth.mockResolvedValue({ user: { id: "user123" } });
+      mockConnectMongoose.mockResolvedValue(undefined);
+      mockUserFindByIdAndUpdate.mockReturnValue({
+        lean: jest.fn().mockResolvedValue({ _id: "user123", name: "Paul" }),
+      });
+      mockFormatResponse.mockReturnValue({ id: "user123", name: "Paul" });
+
+      const request = new Request("http://localhost:3000/api/user", {
+        method: "POST",
+        body: JSON.stringify({ name: "  Paul  " }),
+      });
+
+      const response = await POST(request);
+
+      expect(mockUserFindByIdAndUpdate).toHaveBeenCalledWith(
+        "user123",
+        { name: "Paul" },
+        { new: true, fields: { name: 1 } },
+      );
+      expect(response.status).toBe(200);
+    });
+
+    it("should return 400 when name is only whitespace", async () => {
+      mockAuth.mockResolvedValue({ user: { id: "user123" } });
+      mockConnectMongoose.mockResolvedValue(undefined);
+
+      const request = new Request("http://localhost:3000/api/user", {
+        method: "POST",
+        body: JSON.stringify({ name: "   " }),
+      });
+
+      const response = await POST(request);
+
+      expect(response.status).toBe(400);
+      expect(mockUserFindByIdAndUpdate).not.toHaveBeenCalled();
+    });
+
+    it("should return 400 when name exceeds the length limit", async () => {
+      mockAuth.mockResolvedValue({ user: { id: "user123" } });
+      mockConnectMongoose.mockResolvedValue(undefined);
+
+      const request = new Request("http://localhost:3000/api/user", {
+        method: "POST",
+        body: JSON.stringify({ name: "x".repeat(51) }),
+      });
+
+      const response = await POST(request);
+      const data = await response.json();
+
+      expect(response.status).toBe(400);
+      expect(data.error).toMatch(/50 characters/);
+      expect(mockUserFindByIdAndUpdate).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("DELETE", () => {
+    it("should return 401 when user is not authenticated", async () => {
+      mockAuth.mockResolvedValue(null);
+
+      const response = await DELETE();
+      const data = await response.json();
+
+      expect(response.status).toBe(401);
+      expect(data).toEqual({ error: "Unauthorized" });
+      expect(mockDeleteUserAccount).not.toHaveBeenCalled();
+    });
+
+    it("should delete the authenticated user's own account", async () => {
+      mockAuth.mockResolvedValue({ user: { id: "user123" } });
+      mockDeleteUserAccount.mockResolvedValue({
+        deletedShoots: 1,
+        anonymizedShoots: 2,
+      });
+
+      const response = await DELETE();
+      const data = await response.json();
+
+      expect(mockDeleteUserAccount).toHaveBeenCalledWith("user123");
+      expect(response.status).toBe(200);
+      expect(data).toEqual({ deletedShoots: 1, anonymizedShoots: 2 });
+    });
+
+    it("should return 500 when deletion fails", async () => {
+      mockAuth.mockResolvedValue({ user: { id: "user123" } });
+      mockDeleteUserAccount.mockRejectedValue(new Error("boom"));
+      const consoleError = jest
+        .spyOn(console, "error")
+        .mockImplementation(() => {});
+
+      const response = await DELETE();
+      const data = await response.json();
+
+      expect(response.status).toBe(500);
+      expect(data).toEqual({ error: "Internal server error" });
+      consoleError.mockRestore();
     });
   });
 });

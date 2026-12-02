@@ -48,7 +48,7 @@ export const GateCode = () => {
       style={scorebookTheme}
       className="flex min-h-[var(--app-viewport-height,100dvh)] flex-col bg-background text-foreground"
     >
-      <ScorebookHeader />
+      <ScorebookHeader showMenu={false} />
       <main className="mx-auto flex w-full max-w-2xl flex-1 items-start justify-center px-5 pt-[max(2rem,8dvh)] pb-10 sm:px-8 keyboard:pt-4 keyboard:pb-4">
         <div className="w-full max-w-sm">
           <Image

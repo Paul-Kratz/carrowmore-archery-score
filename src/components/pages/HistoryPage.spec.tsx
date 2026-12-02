@@ -12,9 +12,10 @@ const mockRefetch = jest.fn();
 
 jest.mock("@/fonts/oswald", () => ({ oswald: { className: "oswald" } }));
 jest.mock("next/navigation", () => ({ useRouter: () => ({ push: mockPush }) }));
-jest.mock("next/dynamic", () => ({ __esModule: true, default: () => () => <p>Trend chart</p> }));
 jest.mock("@/hooks/queries", () => ({
   useGetParticipatedShoots: () => ({ participatedShoots: mockParticipated, trackedShoots: mockTracked, isLoading: mockLoading, isError: mockError, refetch: mockRefetch }),
+  useDeleteAccount: () => ({ mutateAsync: jest.fn(), isPending: false }),
+  useUpdateUsername: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }));
 
 beforeEach(() => {
@@ -25,7 +26,7 @@ beforeEach(() => {
   mockParticipated = [own, other]; mockTracked = [own, tracked];
 });
 
-const renderHistory = () => render(<HistoryPage currentUser={testUser} chartData={[]} />);
+const renderHistory = () => render(<HistoryPage currentUser={testUser} />);
 
 it("shows a retry instead of an empty history when retrieval fails", () => {
   mockError = true;
@@ -66,11 +67,9 @@ it("deduplicates, sorts newest first and preserves relationship filters", () => 
   expect(screen.getByRole("button", { name: "Tracked 2" })).toHaveAttribute("aria-pressed", "true");
 });
 
-it("opens summary routes and only expands trends on request", () => {
+it("opens summary routes and hosts no trends controls", () => {
   renderHistory();
-  expect(screen.queryByText("Trend chart")).not.toBeInTheDocument();
-  fireEvent.click(screen.getByRole("button", { name: "Trends" }));
-  expect(screen.getByText("Trend chart")).toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Trends" })).not.toBeInTheDocument();
   fireEvent.click(within(screen.getAllByRole("article")[0]).getByRole("button", { name: /^Open shoot/ }));
   expect(mockPush).toHaveBeenCalledWith("/shoot/summary/shoot-3");
 });
@@ -79,7 +78,7 @@ it("shows loading, an empty history and a useful way back to setup", () => {
   mockLoading = true; const { rerender } = renderHistory();
   expect(screen.getByRole("status", { name: "Loading your shoot history" })).toBeInTheDocument();
   mockLoading = false; mockParticipated = []; mockTracked = [];
-  rerender(<HistoryPage currentUser={testUser} chartData={[]} />);
+  rerender(<HistoryPage currentUser={testUser} />);
   expect(screen.getByText("No shoot history yet")).toBeInTheDocument();
   fireEvent.click(screen.getByRole("button", { name: "New shoot" }));
   expect(mockPush).toHaveBeenCalledWith("/");

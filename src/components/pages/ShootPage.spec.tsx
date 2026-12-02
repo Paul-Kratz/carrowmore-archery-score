@@ -54,10 +54,16 @@ jest.mock("@/hooks/queries", () => ({
     mutateAsync: mockUpdateScore,
     isPending: mockIsPending,
   }),
+  useDeleteAccount: () => ({ mutateAsync: jest.fn(), isPending: false }),
+  useUpdateUsername: () => ({ mutateAsync: jest.fn(), isPending: false }),
 }));
 
 jest.mock("./shoot/OptionsDropdown", () => ({
   OptionsDropdown: () => <button type="button">Options</button>,
+}));
+
+jest.mock("@/components/shared/NavDrawer", () => ({
+  NavDrawer: () => <button type="button">Open menu</button>,
 }));
 
 jest.mock("./shoot/ParticipantSelector", () => ({

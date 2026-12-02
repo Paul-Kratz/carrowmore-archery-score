@@ -196,6 +196,18 @@ export const useUpdateUsername = () => {
   });
 };
 
+export const useDeleteAccount = () => {
+  return useMutation({
+    mutationFn: async () => {
+      const response = await fetch(`/api/user`, { method: "DELETE" });
+      if (!response.ok) {
+        throw new Error("Error deleting account");
+      }
+      return response;
+    },
+  });
+};
+
 export function useDeleteShoot() {
   return useMutation({
     mutationFn: async (shootId: string) => {
